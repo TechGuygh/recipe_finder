@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Recipe Finder • Cook Smart</title>
+  <link rel="stylesheet" href="styles.css" />
+  <meta name="theme-color" content="#ff7a59" />
+</head>
+<body>
+  <!-- Skip link for a11y -->
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="app-header" role="banner">
+    <div class="brand">
+      <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='36' height='36' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='10'/><path d='M12 6v6l4 2'/></svg>" alt="" aria-hidden="true" />
+      <h1>Cook Smart</h1>
+    </div>
+
+    <form id="searchForm" role="search" aria-label="Recipe search">
+      <label class="visually-hidden" for="searchInput">Search recipes</label>
+      <input id="searchInput" name="q" type="search" placeholder="Search recipes, ingredients, cuisines…" autocomplete="off" />
+      <button class="btn primary" type="submit" aria-label="Search">Search</button>
+      <button class="btn" type="button" id="surpriseBtn" aria-label="Surprise me">🎲</button>
+    </form>
+
+    <nav class="tabs" role="navigation" aria-label="Primary">
+      <button class="tab active" data-panel="discover" aria-controls="panel-discover" aria-selected="true" role="tab">Discover</button>
+      <button class="tab" data-panel="search" aria-controls="panel-search" role="tab">Search</button>
+      <button class="tab" data-panel="pantry" aria-controls="panel-pantry" role="tab">Pantry</button>
+      <button class="tab" data-panel="planner" aria-controls="panel-planner" role="tab">Meal Planner</button>
+      <button class="tab" data-panel="community" aria-controls="panel-community" role="tab">Community</button>
+      <button class="tab" data-panel="profile" aria-controls="panel-profile" role="tab">Profile</button>
+      <button class="tab" data-panel="settings" aria-controls="panel-settings" role="tab">Settings</button>
+    </nav>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <!-- DISCOVER -->
+    <section id="panel-discover" class="panel active" role="tabpanel" aria-labelledby="Discover">
+      <div class="grid two">
+        <article class="card">
+          <h2>Taste Quiz</h2>
+          <p>Tell us what you love so we can tailor your recipes. The engine learns from your ratings over time. 💡</p>
+          <form id="quizForm" class="quiz">
+            <fieldset>
+              <legend>Spice tolerance</legend>
+              <label><input type="radio" name="spice" value="mild" required /> Mild</label>
+              <label><input type="radio" name="spice" value="medium" /> Medium</label>
+              <label><input type="radio" name="spice" value="hot" /> Hot</label>
+            </fieldset>
+            <fieldset>
+              <legend>Favorite cuisines (pick up to 3)</legend>
+              <div class="tags" id="quizCuisines"></div>
+            </fieldset>
+            <fieldset>
+              <legend>Diet</legend>
+              <select name="diet" id="quizDiet" aria-label="Dietary preference">
+                <option value="none">No preference</option>
+                <option value="vegan">Vegan</option>
+                <option value="vegetarian">Vegetarian</option>
+                <option value="glutenfree">Gluten-free</option>
+                <option value="dairyfree">Dairy-free</option>
+              </select>
+            </fieldset>
+            <button class="btn primary" type="submit">Save Preferences</button>
+          </form>
+        </article>
+
+        <article class="card">
+          <h2>Recommended for you</h2>
+          <div id="recommendations" class="h-scroll" aria-live="polite" aria-atomic="true"></div>
+        </article>
+
+        <article class="card">
+          <h2>Seasonal Highlights</h2>
+          <div id="seasonal" class="h-scroll"></div>
+        </article>
+
+        <article class="card">
+          <h2>Technique Tutorials</h2>
+          <ul class="tutorial-list" id="tutorials"></ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- SEARCH -->
+    <section id="panel-search" class="panel" role="tabpanel" aria-labelledby="Search">
+      <div class="filters">
+        <details>
+          <summary>Filters</summary>
+          <div class="filters-grid">
+            <label>Diet
+              <select id="filterDiet">
+                <option value="">Any</option>
+                <option value="vegan">Vegan</option>
+                <option value="vegetarian">Vegetarian</option>
+                <option value="glutenfree">Gluten-free</option>
+                <option value="dairyfree">Dairy-free</option>
+              </select>
+            </label>
+            <label>Difficulty
+              <select id="filterDifficulty">
+                <option value="">Any</option>
+                <option value="easy">Easy</option>
+                <option value="medium">Medium</option>
+                <option value="hard">Hard</option>
+              </select>
+            </label>
+            <label>Max time
+              <input type="number" id="filterTime" min="0" placeholder="Minutes" />
+            </label>
+            <label>Region units
+              <select id="unitsSelect" aria-label="Measurement units">
+                <option value="metric">Metric</option>
+                <option value="us">US Customary</option>
+                <option value="uk">UK (imperial)</option>
+                <option value="au">AU (metric cups)</option>
+              </select>
+            </label>
+          </div>
+        </details>
+      </div>
+      <div id="results" class="grid three"></div>
+      <p id="searchEmpty" class="muted" hidden>No recipes yet. Try different keywords!</p>
+    </section>
+
+    <!-- PANTRY -->
+    <section id="panel-pantry" class="panel" role="tabpanel" aria-labelledby="Pantry">
+      <div class="grid two">
+        <article class="card">
+          <h2>Your Pantry</h2>
+          <form id="pantryForm" class="pantry-form">
+            <input type="text" id="pantryName" placeholder="Ingredient (e.g., tomato)" required />
+            <input type="text" id="pantryQty" placeholder="Qty (e.g., 2, 500 g, 1 cup)" />
+            <label>Expiry <input type="date" id="pantryExpiry" /></label>
+            <button class="btn primary" type="submit">Add</button>
+          </form>
+          <ul id="pantryList" class="pantry-list"></ul>
+          <div id="expiryNotice" class="notice" role="status" aria-live="polite"></div>
+        </article>
+
+        <article class="card">
+          <h2>Cook Now</h2>
+          <p>Recipes you can cook with what you have (substitutions suggested ✔️).</p>
+          <div id="cookNow" class="grid two"></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- MEAL PLANNER -->
+    <section id="panel-planner" class="panel" role="tabpanel" aria-labelledby="Meal Planner">
+      <div class="grid two">
+        <article class="card">
+          <h2>Weekly Planner</h2>
+          <div class="planner" id="planner" role="grid" aria-label="Weekly meal planner"></div>
+          <div class="planner-actions">
+            <button class="btn" id="clearPlanner">Clear</button>
+            <button class="btn" id="exportPlanner">Export JSON</button>
+            <input type="file" id="importPlanner" accept="application/json" aria-label="Import planner JSON" />
+          </div>
+        </article>
+
+        <article class="card">
+          <h2>Grocery List & Macros</h2>
+          <div class="grid two tight">
+            <div>
+              <h3>Grocery List</h3>
+              <ul id="groceryList"></ul>
+              <button class="btn" id="copyGroceries">Copy</button>
+            </div>
+            <div>
+              <h3>Nutrition</h3>
+              <div id="nutritionTotals" class="nutrition"></div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- COMMUNITY -->
+    <section id="panel-community" class="panel" role="tabpanel" aria-labelledby="Community">
+      <div class="grid two">
+        <article class="card">
+          <h2>Recipe Challenges</h2>
+          <ul id="challenges" class="challenge-list"></ul>
+        </article>
+        <article class="card">
+          <h2>Share a Recipe Card</h2>
+          <p>Select a recipe and generate a shareable card.</p>
+          <label for="shareSelect" class="visually-hidden">Choose recipe</label>
+          <select id="shareSelect"></select>
+          <canvas id="shareCanvas" width="720" height="900" class="share-canvas" aria-label="Recipe card preview"></canvas>
+          <div class="row">
+            <button class="btn primary" id="downloadCard">Download</button>
+            <button class="btn" id="nativeShare">Share</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- PROFILE -->
+    <section id="panel-profile" class="panel" role="tabpanel" aria-labelledby="Profile">
+      <div class="grid two">
+        <article class="card">
+          <h2>Your Profile</h2>
+          <div id="profileStats" class="stats"></div>
+        </article>
+        <article class="card">
+          <h2>Achievements</h2>
+          <ul id="achievements" class="achievements"></ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section id="panel-settings" class="panel" role="tabpanel" aria-labelledby="Settings">
+      <article class="card">
+        <h2>Settings</h2>
+        <div class="grid two tight">
+          <label>Region & Units
+            <select id="settingsUnits">
+              <option value="metric">Metric</option>
+              <option value="us">US Customary</option>
+              <option value="uk">UK (imperial)</option>
+              <option value="au">AU (metric cups)</option>
+            </select>
+          </label>
+          <label>Cloud Sync (experimental)
+            <input type="checkbox" id="cloudSync" />
+          </label>
+        </div>
+        <div class="row">
+          <button class="btn" id="exportAll">Export Data</button>
+          <input type="file" id="importAll" accept="application/json" />
+        </div>
+        <div class="row">
+          <button class="btn danger" id="resetAll">Reset App</button>
+        </div>
+        <div>
+          <button class="btn" id="locateProduce">Find Local Produce</button>
+          <small class="muted">Uses your location to search nearby farmers markets.</small>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <!-- Recipe Modal -->
+  <dialog id="recipeDialog" aria-labelledby="recipeTitle">
+    <article class="dialog-content">
+      <button class="close" aria-label="Close recipe">✕</button>
+      <div id="recipeDetail"></div>
+    </article>
+  </dialog>
+
+  <!-- Toast -->
+  <div id="toast" role="status" aria-live="polite" class="toast" hidden></div>
+
+  <footer class="app-footer">
+    <small>&copy; <span id="year"></span> Cook Smart. Be kind to your planet 🌍</small>
+  </footer>
+
+  <script src="app.js" type="module"></script>
+</body>
+</html>
